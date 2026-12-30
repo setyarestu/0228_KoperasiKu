@@ -1,47 +1,33 @@
-package com.example.a0228_koperasiku
+﻿package com.example.a0228_koperasiku
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
-import com.example.a0228_koperasiku.ui.theme._0228_KoperasiKuTheme
+import androidx.lifecycle.lifecycleScope
+import androidx.navigation.compose.rememberNavController
+import com.example.a0228_koperasiku.ui.navigation.KoperasiNavGraph
+import com.example.a0228_koperasiku.ui.theme.KoperasiKuTheme
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        val app = application as KoperasiApp
+
         setContent {
-            _0228_KoperasiKuTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
-                }
+            KoperasiKuTheme {
+                val navController = rememberNavController()
+                KoperasiNavGraph(
+                    navController = navController,
+                    tokenStore = app.tokenStore,
+                    container = app.container,
+                    onLogout = {
+                        lifecycleScope.launch {
+                            app.container.authRepository.logout()
+                        }
+                    }
+                )
             }
         }
-    }
-}
-
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
-
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    _0228_KoperasiKuTheme {
-        Greeting("Android")
     }
 }

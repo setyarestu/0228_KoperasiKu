@@ -1,7 +1,8 @@
 ﻿plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
-}
+
+    id("org.jetbrains.kotlin.plugin.serialization")}
 
 android {
     namespace = "com.example.a0228_koperasiku"
@@ -61,3 +62,4 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
 }
+
