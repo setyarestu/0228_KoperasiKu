@@ -1,4 +1,4 @@
-﻿package com.example.a0228_koperasiku.data.remote
+package com.example.a0228_koperasiku.data.remote
 
 import com.example.a0228_koperasiku.data.remote.dto.*
 import retrofit2.Response
@@ -46,6 +46,15 @@ interface KoperasiApiService {
     @POST("pinjaman")
     suspend fun ajukanPinjaman(@Body body: AjukanPinjamanRequest): Response<PinjamanDto>
 
+    @PUT("pinjaman/{id}")
+    suspend fun updatePinjaman(
+        @Path("id") id: Int,
+        @Body body: UpdatePinjamanRequest
+    ): Response<PinjamanDto>
+
+    @DELETE("pinjaman/{id}")
+    suspend fun deletePinjaman(@Path("id") id: Int): Response<Unit>
+
     @PUT("pinjaman/{id}/setujui")
     suspend fun setujuiPinjaman(
         @Path("id") id: Int,
@@ -62,5 +71,3 @@ interface KoperasiApiService {
     @PUT("angsuran/{id}/bayar")
     suspend fun bayarAngsuran(@Path("id") id: Int): Response<AngsuranDto>
 }
-
-
