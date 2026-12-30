@@ -1,4 +1,4 @@
-﻿package com.example.a0228_koperasiku.data.remote
+package com.example.a0228_koperasiku.data.remote
 
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -20,5 +20,5 @@ fun <T> Response<T>.toApiResult(): ApiResult<T> =
     } else {
         val raw = errorBody()?.string().orEmpty()
         val parsed = runCatching { errorJson.decodeFromString<ErrorBody>(raw) }.getOrNull()
-        ApiResult.Error(parsed?.message ?: parsed?.error ?: "Terjadi kesalahan ()", code())
+        ApiResult.Error(parsed?.message ?: parsed?.error ?: "Terjadi kesalahan (${code()})", code())
     }

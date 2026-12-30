@@ -1,4 +1,4 @@
-﻿package com.example.a0228_koperasiku.data.remote
+package com.example.a0228_koperasiku.data.remote
 
 import com.example.a0228_koperasiku.data.local.TokenStore
 import kotlinx.serialization.json.Json
@@ -13,6 +13,7 @@ object NetworkModule {
     private val json = Json {
         ignoreUnknownKeys = true
         coerceInputValues = true
+        encodeDefaults = true
     }
 
     fun provideOkHttp(tokenStore: TokenStore): OkHttpClient {
@@ -33,5 +34,3 @@ object NetworkModule {
         .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
         .build()
 }
-
-
