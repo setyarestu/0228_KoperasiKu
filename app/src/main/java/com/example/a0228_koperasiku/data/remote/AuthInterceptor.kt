@@ -1,4 +1,4 @@
-﻿package com.example.a0228_koperasiku.data.remote
+package com.example.a0228_koperasiku.data.remote
 
 import com.example.a0228_koperasiku.data.local.TokenStore
 import kotlinx.coroutines.runBlocking
@@ -15,14 +15,14 @@ class AuthInterceptor(private val tokenStore: TokenStore) : Interceptor {
 
         if (skipAuth) return chain.proceed(req)
 
-        val token = runBlocking { tokenStore.getAccessToken() }
-        val newReq = if (token.isNotBlank()) {
-            req.newBuilder().addHeader("Authorization", "Bearer ").build()
+        val token = runBlocking { tokenStore.getAccessToken() }.trim()
+        val newReq = if (token.isNotEmpty()) {
+            req.newBuilder()
+                .header("Authorization", "Bearer $token")
+                .build()
         } else {
             req
         }
         return chain.proceed(newReq)
     }
 }
-
-

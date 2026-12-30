@@ -1,4 +1,4 @@
-﻿package com.example.a0228_koperasiku.data.remote
+package com.example.a0228_koperasiku.data.remote
 
 import com.example.a0228_koperasiku.data.local.TokenStore
 import com.example.a0228_koperasiku.data.remote.dto.RefreshRequest
@@ -17,16 +17,21 @@ class TokenAuthenticator(
         val path = response.request.url.encodedPath
         if (path.endsWith("/auth/login") || path.endsWith("/auth/refresh")) return null
 
-        val refreshToken = runBlocking { tokenStore.getRefreshToken() }
-        if (refreshToken.isBlank()) return null
+        val refreshToken = runBlocking { tokenStore.getRefreshToken() }.trim()
+        if (refreshToken.isEmpty()) return null
 
         val newToken = runBlocking {
             try {
                 val res = refreshApiProvider().refresh(RefreshRequest(refreshToken))
                 if (res.isSuccessful && res.body() != null) {
-                    val t = res.body()!!.accessToken
-                    tokenStore.updateAccessToken(t)
-                    t
+                    val t = res.body()!!.accessToken.trim()
+                    if (t.isNotEmpty()) {
+                        tokenStore.updateAccessToken(t)
+                        t
+                    } else {
+                        tokenStore.clear()
+                        null
+                    }
                 } else {
                     tokenStore.clear()
                     null
@@ -36,7 +41,9 @@ class TokenAuthenticator(
             }
         } ?: return null
 
-        return response.request.newBuilder().header("Authorization", "Bearer ").build()
+        return response.request.newBuilder()
+            .header("Authorization", "Bearer $newToken")
+            .build()
     }
 
     private fun responseCount(response: Response): Int {
