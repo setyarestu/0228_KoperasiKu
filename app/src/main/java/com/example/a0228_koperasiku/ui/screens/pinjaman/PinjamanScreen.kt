@@ -1,8 +1,10 @@
 package com.example.a0228_koperasiku.ui.screens.pinjaman
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -10,9 +12,12 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.*
+import android.util.Log
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -22,6 +27,14 @@ import com.example.a0228_koperasiku.ui.components.StatusBadge
 import com.example.a0228_koperasiku.util.formatPercent
 import com.example.a0228_koperasiku.util.formatRupiah
 import com.example.a0228_koperasiku.viewmodel.PinjamanViewModel
+
+private val ForestDark = Color(0xFF14532D)
+private val ForestMid = Color(0xFF166534)
+private val CanvasBg = Color(0xFFF4F6F4)
+private val CardSurface = Color(0xFFFFFFFF)
+private val BorderSoft = Color(0xFFE2E8E4)
+private val TextMuted = Color(0xFF526058)
+private val TabularStyle = TextStyle(fontFeatureSettings = "tnum")
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -49,22 +62,34 @@ fun PinjamanScreen(
     }
 
     Scaffold(
+        containerColor = CanvasBg,
         topBar = {
             TopAppBar(
-                title = { Text("Pinjaman", fontWeight = FontWeight.SemiBold) },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = CardSurface,
+                    titleContentColor = ForestDark
+                ),
+                title = { Text("Pinjaman", fontWeight = FontWeight.Bold) },
                 navigationIcon = {
-                    TextButton(onClick = onBack) { Text("Kembali") }
+                    TextButton(onClick = onBack) {
+                        Text("Kembali", color = ForestMid, fontWeight = FontWeight.SemiBold)
+                    }
                 },
                 actions = {
                     IconButton(onClick = { viewModel.loadPinjaman() }) {
-                        Icon(Icons.Default.Refresh, contentDescription = "Refresh")
+                        Icon(Icons.Default.Refresh, contentDescription = "Refresh", tint = ForestDark)
                     }
                 }
             )
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
         floatingActionButton = {
-            FloatingActionButton(onClick = { showCreateDialog = true }) {
+            FloatingActionButton(
+                onClick = { Log.d("PINJAMAN_UI", "FAB clicked"); showCreateDialog = true },
+                containerColor = ForestMid,
+                contentColor = Color.White,
+                shape = RoundedCornerShape(16.dp)
+            ) {
                 Icon(Icons.Default.Add, contentDescription = "Ajukan Pinjaman")
             }
         }
@@ -76,24 +101,43 @@ fun PinjamanScreen(
 
         if (state.items.isEmpty()) {
             Box(
-                modifier = Modifier.fillMaxSize().padding(padding).padding(24.dp),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding)
+                    .padding(24.dp),
                 contentAlignment = Alignment.Center
             ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Belum ada pengajuan pinjaman", style = MaterialTheme.typography.titleMedium)
-                    Text(
-                        "Tekan tombol + untuk mengajukan pinjaman baru.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                Surface(
+                    shape = RoundedCornerShape(18.dp),
+                    color = CardSurface,
+                    border = BorderStroke(1.dp, BorderSoft)
+                ) {
+                    Column(
+                        modifier = Modifier.padding(24.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            "Belum ada pengajuan pinjaman",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Text(
+                            "Tekan tombol + untuk mengajukan pinjaman baru.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = TextMuted
+                        )
+                    }
                 }
             }
             return@Scaffold
         }
 
         LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(16.dp),
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 88.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             items(state.items, key = { it.id }) { p ->
@@ -110,6 +154,7 @@ fun PinjamanScreen(
         }
 
         if (showCreateDialog) {
+            Log.d("PINJAMAN_UI", "Rendering create dialog")
             PinjamanFormDialog(
                 title = "Ajukan Pinjaman",
                 confirmText = "Kirim",
@@ -118,12 +163,12 @@ fun PinjamanScreen(
                 initialTujuan = "",
                 onDismiss = { showCreateDialog = false },
                 onConfirm = { nominal, tenor, tujuan ->
+                    Log.d("PINJAMAN_UI", "ajukan: $nominal, $tenor, $tujuan")
                     viewModel.ajukan(nominal, tenor, tujuan)
                     showCreateDialog = false
                 }
             )
         }
-
         val targetEdit = editingItem
         if (targetEdit != null) {
             PinjamanFormDialog(
@@ -150,6 +195,7 @@ fun PinjamanScreen(
         if (targetDelete != null) {
             AlertDialog(
                 onDismissRequest = { deletingItem = null },
+                containerColor = CardSurface,
                 title = { Text("Hapus Pinjaman #${targetDelete.id}?") },
                 text = {
                     Text(
@@ -188,7 +234,12 @@ private fun PinjamanCard(
     val isMenunggu = item.status.equals("menunggu", true) || item.status.equals("pending", true)
     val isDisetujui = item.status.equals("disetujui", true)
 
-    ElevatedCard(modifier = Modifier.fillMaxWidth()) {
+    Surface(
+        shape = RoundedCornerShape(18.dp),
+        color = CardSurface,
+        border = BorderStroke(1.dp, BorderSoft),
+        modifier = Modifier.fillMaxWidth()
+    ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -201,7 +252,7 @@ private fun PinjamanCard(
                         Text(
                             item.namaAnggota,
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = TextMuted
                         )
                     }
                 }
@@ -210,16 +261,16 @@ private fun PinjamanCard(
 
             Text(
                 formatRupiah(item.jumlah),
-                style = MaterialTheme.typography.headlineSmall,
+                style = MaterialTheme.typography.headlineSmall.merge(TabularStyle),
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary
+                color = ForestDark
             )
 
             Text(
-                "${item.tenorBulan} bln • Bunga ${formatPercent(item.bungaPersen)}" +
-                    (item.tanggalPengajuan?.let { " • $it" } ?: ""),
+                "${item.tenorBulan} bln \u2022 Bunga ${formatPercent(item.bungaPersen)}" +
+                    (item.tanggalPengajuan?.let { " \u2022 $it" } ?: ""),
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = TextMuted
             )
 
             if (item.tujuan.isNotBlank()) {
@@ -234,7 +285,7 @@ private fun PinjamanCard(
                 )
             }
 
-            HorizontalDivider()
+            HorizontalDivider(color = BorderSoft)
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -244,7 +295,7 @@ private fun PinjamanCard(
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     if (isMenunggu || isPengurus) {
                         IconButton(onClick = onEdit) {
-                            Icon(Icons.Default.Edit, contentDescription = "Edit Pinjaman")
+                            Icon(Icons.Default.Edit, contentDescription = "Edit Pinjaman", tint = ForestDark)
                         }
                         IconButton(onClick = onDelete) {
                             Icon(
@@ -261,7 +312,10 @@ private fun PinjamanCard(
                         OutlinedButton(onClick = onOpenAngsuran) { Text("Angsuran") }
                     }
                     if (isPengurus && isMenunggu) {
-                        Button(onClick = onSetujui) { Text("Setujui") }
+                        Button(
+                            onClick = onSetujui,
+                            colors = ButtonDefaults.buttonColors(containerColor = ForestMid)
+                        ) { Text("Setujui") }
                         OutlinedButton(onClick = onTolak) { Text("Tolak") }
                     }
                 }
@@ -283,39 +337,61 @@ private fun PinjamanFormDialog(
     var nominal by remember(initialNominal) { mutableStateOf(initialNominal) }
     var tenor by remember(initialTenor) { mutableStateOf(initialTenor) }
     var tujuan by remember(initialTujuan) { mutableStateOf(initialTujuan) }
+    var formError by remember { mutableStateOf<String?>(null) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(title) },
+        containerColor = CardSurface,
+        title = { Text(title, fontWeight = FontWeight.Bold) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
                     value = nominal,
-                    onValueChange = { nominal = it },
+                    onValueChange = { nominal = it; formError = null },
                     label = { Text("Nominal (Rp)") },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     singleLine = true
                 )
                 OutlinedTextField(
                     value = tenor,
-                    onValueChange = { tenor = it },
+                    onValueChange = { tenor = it; formError = null },
                     label = { Text("Tenor (bulan)") },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     singleLine = true
                 )
                 OutlinedTextField(
                     value = tujuan,
-                    onValueChange = { tujuan = it },
+                    onValueChange = { tujuan = it; formError = null },
                     label = { Text("Tujuan / Keterangan") },
                     singleLine = true
                 )
+                if (formError != null) {
+                    Text(
+                        formError ?: "",
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
             }
         },
         confirmButton = {
-            TextButton(onClick = { onConfirm(nominal, tenor, tujuan) }) { Text(confirmText) }
+            TextButton(
+                onClick = {
+                    val cleanNominal = nominal.filter { it.isDigit() }.toLongOrNull() ?: 0L
+                    val cleanTenor = tenor.filter { it.isDigit() }.toIntOrNull() ?: 0
+                    when {
+                        cleanNominal <= 0L -> formError = "Nominal harus lebih dari 0"
+                        cleanTenor <= 0 -> formError = "Tenor minimal 1 bulan"
+                        tujuan.isBlank() -> formError = "Tujuan wajib diisi"
+                        else -> onConfirm(cleanNominal.toString(), cleanTenor.toString(), tujuan.trim())
+                    }
+                }
+            ) {
+                Text(confirmText, color = ForestDark, fontWeight = FontWeight.Bold)
+            }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Batal") }
+            TextButton(onClick = onDismiss) { Text("Batal", color = TextMuted) }
         }
     )
 }

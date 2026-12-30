@@ -1,67 +1,306 @@
-﻿package com.example.a0228_koperasiku.ui.screens.simpanan
+package com.example.a0228_koperasiku.ui.screens.simpanan
 
+import android.util.Log
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import kotlinx.coroutines.launch
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.example.a0228_koperasiku.ui.components.LoadingState
 import com.example.a0228_koperasiku.ui.components.StatusBadge
 import com.example.a0228_koperasiku.util.formatRupiah
 import com.example.a0228_koperasiku.viewmodel.SimpananViewModel
 
+private val ForestDark = Color(0xFF14532D)
+private val ForestMid = Color(0xFF166534)
+private val CanvasBg = Color(0xFFF4F6F4)
+private val CardSurface = Color(0xFFFFFFFF)
+private val BorderSoft = Color(0xFFE2E8E4)
+private val TextMuted = Color(0xFF526058)
+private val TabularStyle = TextStyle(fontFeatureSettings = "tnum")
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SimpananScreen(viewModel: SimpananViewModel, onBack: () -> Unit) {
     val state by viewModel.uiState.collectAsState()
+    val snackbarHostState = remember { SnackbarHostState() }
+    val listState = rememberLazyListState()
+    val scope = rememberCoroutineScope()
+    var deleteTarget by remember { mutableStateOf<Pair<Int, String>?>(null) }
+
     var showDialog by remember { mutableStateOf(false) }
     var tipe by remember { mutableStateOf("setor") }
     var jenisId by remember { mutableStateOf(0) }
     var nominal by remember { mutableStateOf("") }
     var keterangan by remember { mutableStateOf("") }
+
     LaunchedEffect(Unit) { viewModel.loadAll() }
-    LaunchedEffect(state.jenisList) { if (jenisId == 0 && state.jenisList.isNotEmpty()) jenisId = state.jenisList.first().id }
+    LaunchedEffect(state.jenisList) {
+        if (jenisId == 0 && state.jenisList.isNotEmpty()) {
+            jenisId = state.jenisList.first().id
+        }
+    }
+    LaunchedEffect(state.infoMessage, state.error) {
+        val msg = state.infoMessage ?: state.error
+        if (!msg.isNullOrBlank()) {
+            snackbarHostState.showSnackbar(msg)
+            viewModel.consumeMessage()
+        }
+    }
+
+    val totalSetor = state.items.filter { it.tipe.equals("setor", ignoreCase = true) }.sumOf { it.jumlah }
+    val totalTarik = state.items.filter { it.tipe.equals("tarik", ignoreCase = true) }.sumOf { it.jumlah }
+
     Scaffold(
-        topBar = { TopAppBar(title = { Text("Simpanan") }, navigationIcon = { TextButton(onClick = onBack) { Text("Kembali") } }) },
-        floatingActionButton = { FloatingActionButton(onClick = { showDialog = true }) { Text("+") } }
+        containerColor = CanvasBg,
+        snackbarHost = { SnackbarHost(snackbarHostState) },
+        topBar = {
+            TopAppBar(
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = CardSurface,
+                    titleContentColor = ForestDark
+                ),
+                title = { Text("Simpanan", fontWeight = FontWeight.Bold) },
+                navigationIcon = {
+                    TextButton(onClick = onBack) {
+                        Text("Kembali", color = ForestMid, fontWeight = FontWeight.SemiBold)
+                    }
+                }
+            )
+        },
+        floatingActionButton = {
+            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                if (listState.firstVisibleItemIndex > 0) { SmallFloatingActionButton(onClick = { scope.launch { listState.animateScrollToItem(0) } }, containerColor = CardSurface, contentColor = ForestDark) { Text("^", fontWeight = FontWeight.Bold) } }
+                            FloatingActionButton(
+                onClick = { showDialog = true },
+                containerColor = ForestMid,
+                contentColor = Color.White,
+                shape = RoundedCornerShape(16.dp)
+            ) {
+                Text("+", style = MaterialTheme.typography.headlineSmall)
+            }
+            }
+        }
     ) { padding ->
-        if (state.isLoading && state.items.isEmpty()) { LoadingState(Modifier.padding(padding)); return@Scaffold }
-        LazyColumn(modifier = Modifier.fillMaxSize().padding(padding).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            items(state.items) { item ->
-                Card(Modifier.fillMaxWidth()) {
-                    Row(Modifier.fillMaxWidth().padding(14.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Column(Modifier.weight(1f)) {
-                            Text(item.jenisSimpanan?.nama ?: "Jenis #", fontWeight = FontWeight.SemiBold)
-                            Text(item.keterangan ?: item.tanggal.orEmpty(), style = MaterialTheme.typography.bodySmall)
-                        }
+        if (state.isLoading && state.items.isEmpty()) {
+            LoadingState(Modifier.padding(padding))
+            return@Scaffold
+        }
+
+        LazyColumn(
+            state = listState,
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 88.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            item {
+                Surface(
+                    shape = RoundedCornerShape(18.dp),
+                    color = CardSurface,
+                    border = BorderStroke(1.dp, BorderSoft),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
                         Column {
-                            Text(formatRupiah(item.nominal), fontWeight = FontWeight.Bold)
-                            StatusBadge(status = item.tipe)
+                            Text("Total Setor", style = MaterialTheme.typography.labelMedium, color = TextMuted)
+                            Text(
+                                formatRupiah(totalSetor),
+                                style = MaterialTheme.typography.titleMedium.merge(TabularStyle),
+                                fontWeight = FontWeight.Bold,
+                                color = ForestDark
+                            )
+                        }
+                        Column(horizontalAlignment = Alignment.End) {
+                            Text("Total Tarik", style = MaterialTheme.typography.labelMedium, color = TextMuted)
+                            Text(
+                                formatRupiah(totalTarik),
+                                style = MaterialTheme.typography.titleMedium.merge(TabularStyle),
+                                fontWeight = FontWeight.Bold,
+                                color = Color(0xFFB45309)
+                            )
+                        }
+                    }
+                }
+            }
+
+            if (state.items.isEmpty()) {
+                item {
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = CardSurface,
+                        border = BorderStroke(1.dp, BorderSoft),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            "Belum ada transaksi simpanan. Tekan + untuk mencatat.",
+                            modifier = Modifier.padding(18.dp),
+                            color = TextMuted
+                        )
+                    }
+                }
+            } else {
+                items(state.items) { item ->
+                    val labelJenis = item.namaJenis
+                        ?: item.jenisSimpanan?.nama
+                        ?: "Jenis #${item.jenisId}"
+                    val subInfo = listOfNotNull(
+                        item.keterangan?.takeIf { it.isNotBlank() },
+                        item.tanggal?.take(10)?.takeIf { it.isNotBlank() }
+                    ).joinToString(" • ").ifBlank { "Transaksi #${item.id}" }
+
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = CardSurface,
+                        border = BorderStroke(1.dp, BorderSoft),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(14.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(2.dp)
+                            ) {
+                                Text(labelJenis, fontWeight = FontWeight.SemiBold, color = Color(0xFF111827))
+                                Text(subInfo, style = MaterialTheme.typography.bodySmall, color = TextMuted)
+                            }
+                            Spacer(Modifier.width(12.dp))
+                            Column(
+                                horizontalAlignment = Alignment.End,
+                                verticalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                Text(
+                                    formatRupiah(item.jumlah),
+                                    style = MaterialTheme.typography.bodyLarge.merge(TabularStyle),
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color(0xFF111827)
+                                )
+                                StatusBadge(status = item.tipe)
+                                TextButton(
+                                    onClick = { deleteTarget = item.id to labelJenis },
+                                    contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp)
+                                ) {
+                                    Text(
+                                        "Hapus",
+                                        color = MaterialTheme.colorScheme.error,
+                                        style = MaterialTheme.typography.labelSmall
+                                    )
+                                }
+                            }
                         }
                     }
                 }
             }
         }
+
         if (showDialog) {
             AlertDialog(
                 onDismissRequest = { showDialog = false },
-                title = { Text("Transaksi Simpanan") },
+                containerColor = CardSurface,
+                title = { Text("Transaksi Simpanan", fontWeight = FontWeight.Bold) },
                 text = {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            FilterChip(selected = tipe == "setor", onClick = { tipe = "setor" }, label = { Text("Setor") })
-                            FilterChip(selected = tipe == "tarik", onClick = { tipe = "tarik" }, label = { Text("Tarik") })
+                            FilterChip(
+                                selected = tipe == "setor",
+                                onClick = { tipe = "setor" },
+                                label = { Text("Setor") }
+                            )
+                            FilterChip(
+                                selected = tipe == "tarik",
+                                onClick = { tipe = "tarik" },
+                                label = { Text("Tarik") }
+                            )
                         }
-                        OutlinedTextField(value = nominal, onValueChange = { nominal = it }, label = { Text("Nominal") })
-                        OutlinedTextField(value = keterangan, onValueChange = { keterangan = it }, label = { Text("Keterangan") })
+
+                        if (state.jenisList.isNotEmpty()) {
+                            Text("Jenis Simpanan", style = MaterialTheme.typography.labelMedium, color = TextMuted)
+                            LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                items(state.jenisList) { j ->
+                                    FilterChip(
+                                        selected = jenisId == j.id,
+                                        onClick = { jenisId = j.id },
+                                        label = { Text(j.nama) }
+                                    )
+                                }
+                            }
+                        }
+
+                        OutlinedTextField(
+                            value = nominal,
+                            onValueChange = { nominal = it },
+                            label = { Text("Nominal") },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            singleLine = true
+                        )
+                        OutlinedTextField(
+                            value = keterangan,
+                            onValueChange = { keterangan = it },
+                            label = { Text("Keterangan") },
+                            singleLine = true
+
+                        )
                     }
                 },
-                confirmButton = { TextButton(onClick = { viewModel.submitTransaksi(jenisId, tipe, nominal, keterangan); nominal = ""; keterangan = ""; showDialog = false }) { Text("Simpan") } },
-                dismissButton = { TextButton(onClick = { showDialog = false }) { Text("Batal") } }
+                confirmButton = {
+                    TextButton(
+                        onClick = {
+                            viewModel.submitTransaksi(jenisId, tipe, nominal, keterangan)
+                            nominal = ""
+                            keterangan = ""
+                            showDialog = false
+                        }
+                    ) {
+                        Text("Simpan", color = ForestDark, fontWeight = FontWeight.Bold)
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showDialog = false }) {
+                        Text("Batal", color = TextMuted)
+                    }
+                }
             )
         }
+    }
+
+    deleteTarget?.let { (targetId, targetLabel) ->
+        AlertDialog(
+            onDismissRequest = { deleteTarget = null },
+            title = { Text("Hapus Simpanan") },
+            text = { Text("Hapus transaksi #$targetId ($targetLabel)?") },
+            confirmButton = {
+                TextButton(onClick = {
+                    deleteTarget = null
+                    Log.d("SIMPANAN_DBG", "confirm delete id=$targetId")
+                    viewModel.hapusSimpanan(targetId)
+                }) { Text("Hapus", color = MaterialTheme.colorScheme.error) }
+            },
+            dismissButton = {
+            }
+        )
     }
 }

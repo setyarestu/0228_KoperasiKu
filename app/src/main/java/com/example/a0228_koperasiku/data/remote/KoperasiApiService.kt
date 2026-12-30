@@ -37,7 +37,7 @@ interface KoperasiApiService {
     suspend fun getRekapSimpanan(): Response<RekapSimpananDto>
 
     @POST("simpanan")
-    suspend fun createSimpanan(@Body body: SimpananRequest): Response<SimpananDto>
+    suspend fun createSimpanan(@Body body: SimpananRequest): Response<SimpananCreateResponse>
 
     // Pinjaman
     @GET("pinjaman")
@@ -54,6 +54,9 @@ interface KoperasiApiService {
 
     @DELETE("pinjaman/{id}")
     suspend fun deletePinjaman(@Path("id") id: Int): Response<Unit>
+
+    @DELETE("simpanan/{id}")
+    suspend fun deleteSimpanan(@Path("id") id: Int): Response<Unit>
 
     @PUT("pinjaman/{id}/setujui")
     suspend fun setujuiPinjaman(
