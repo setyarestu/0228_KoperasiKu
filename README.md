@@ -24,6 +24,21 @@ Pastikan domain/IP lokal terdaftar di `app/src/main/res/xml/network_security_con
 - **Pengajuan Pinjaman (`POST /pinjaman`):** Backend mewajibkan `jumlah` (`> 0`), `tenor_bulan` (bilangan bulat `> 0`), `tujuan`, dan `dokumen_path` (mengembalikan `201` dengan `id` dan `message`).
 - **Database Backend:** Pastikan service MySQL aktif di port `3306` sebelum menjalankan pengujian API agar tidak terjadi `ECONNREFUSED`.
 
+    Cara Menjalankan & Verifikasi
+Nyalakan MySQL (port 3306) dan jalankan server 0228_API_Koperasiku.
+<img width="1917" height="1198" alt="image" src="https://github.com/user-attachments/assets/65344847-4213-445e-8023-0b6c102d3aa2" />
+<img width="841" height="537" alt="image" src="https://github.com/user-attachments/assets/7fa3fb96-20c1-4c68-a079-9050f005171a" />
+
+
+Buka proyek di Android Studio, sinkronkan Gradle, lalu jalankan ke emulator (Pixel 3a XL / API 30) atau perangkat fisik.
+
+Uji alur Login -> Dashboard -> Simpanan -> Pinjaman (Ajukan Pinjaman) -> Angsuran.
+<img width="1917" height="1198" alt="image" src="https://github.com/user-attachments/assets/a56cf22d-ecd4-428f-bdf8-7ba0b9b37278" />
+<img width="1917" height="1196" alt="image" src="https://github.com/user-attachments/assets/b92e8b75-50a8-4fd5-802a-7584c17116e3" />
+<img width="1917" height="1198" alt="image" src="https://github.com/user-attachments/assets/4c7da3f3-34c0-40ec-9270-9cf572993b9b" />
+
+
+
 ## Struktur Folder Utama
 ```text
 app/src/main/java/com/example/a0228_koperasiku/
@@ -73,19 +88,3 @@ app/src/main/java/com/example/a0228_koperasiku/
     ├── DashboardViewModel.kt
     ├── PinjamanViewModel.kt
     └── SimpananViewModel.kt
-
-
-
-    Cara Menjalankan & Verifikasi
-Nyalakan MySQL (port 3306) dan jalankan server 0228_API_Koperasiku.
-<img width="1917" height="1198" alt="image" src="https://github.com/user-attachments/assets/65344847-4213-445e-8023-0b6c102d3aa2" />
-<img width="841" height="537" alt="image" src="https://github.com/user-attachments/assets/7fa3fb96-20c1-4c68-a079-9050f005171a" />
-
-
-Buka proyek di Android Studio, sinkronkan Gradle, lalu jalankan ke emulator (Pixel 3a XL / API 30) atau perangkat fisik.
-
-Uji alur Login -> Dashboard -> Simpanan -> Pinjaman (Ajukan Pinjaman) -> Angsuran.
-<img width="1917" height="1198" alt="image" src="https://github.com/user-attachments/assets/a56cf22d-ecd4-428f-bdf8-7ba0b9b37278" />
-<img width="1917" height="1196" alt="image" src="https://github.com/user-attachments/assets/b92e8b75-50a8-4fd5-802a-7584c17116e3" />
-<img width="1917" height="1198" alt="image" src="https://github.com/user-attachments/assets/4c7da3f3-34c0-40ec-9270-9cf572993b9b" />
-
