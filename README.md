@@ -1,16 +1,16 @@
-
-Jumat, 25 Desember 2026
 # 0228_KoperasiKu (Android)
 
-Aplikasi mobile Android **KoperasiKu** (Kotlin, Jetpack Compose, Retrofit, `kotlinx.serialization`, DataStore) yang dipasangkan dengan backend REST API **0228_API_Koperasiku**.
+Aplikasi mobile Android **KoperasiKu** (Kotlin, Jetpack Compose, Retrofit, `kotlinx.serialization`, DataStore, MVVM) yang dipasangkan dengan backend REST API **0228_API_Koperasiku** (Express.js + MySQL).
 
-## Cakupan README (Fase 1 & Fase 2)
-- **Fase 1 (Commit 1–6):** Konfigurasi `network_security_config.xml`, `AndroidManifest.xml`, dependensi Gradle, `TokenStore`, `KoperasiApp`, `ApiConfig`, `AuthInterceptor`, dan `NetworkModule`.
-- **Fase 2 (Commit 7–11):** DTO (`AuthDto`, `MasterDto`, `SimpananDto`, `PinjamanDto`) dan definisi endpoint `KoperasiApiService`.
+## Cakupan README
+- **Fase 1 (Konfigurasi & Jaringan):** `network_security_config.xml`, `AndroidManifest.xml`, dependensi Gradle, `TokenStore`, `KoperasiApp`, `ApiConfig`, `AuthInterceptor`, `TokenAuthenticator`, dan `NetworkModule`.
+- **Fase 2 (DTO & API Service):** `AuthDto`, `MasterDto`, `SimpananDto`, `PinjamanDto`, `ApiResult`, dan `KoperasiApiService`.
+- **Fase 3 (Repository, DI, ViewModel & UI):** `AppContainer`, repository (`Auth`, `Simpanan`, `Pinjaman`, `Angsuran`), ViewModel, navigasi berbasis role, serta layar Login, Register, Dashboard, Simpanan, Jenis Simpanan, Pinjaman, Angsuran, dan Anggota.
+- **Fase 4 (Sinkronisasi Integrasi API):** Penyesuaian DTO login/user, payload `POST /pinjaman`, dan validasi koneksi MySQL di sisi backend.
 
 ## Pasangan Repositori
-- **Android Repo:** `setyarestu/0228_KoperasiKu` (lokasi lokal terpisah dari folder backend)
-- **Backend Repo:** `0228_API_Koperasiku`
+- **Android Repo:** `setyarestu/0228_KoperasiKu` (`D:\Semester 5\PROJEK ANDROID STUDIO`)
+- **Backend Repo:** `0228_API_Koperasiku` (`D:\Semester 5\0228_API_Koperasiku BACKEND`)
 
 ## Konfigurasi Base URL & Jaringan
 Atur alamat server di `ApiConfig.kt`:
@@ -19,22 +19,73 @@ Atur alamat server di `ApiConfig.kt`:
 
 Pastikan domain/IP lokal terdaftar di `app/src/main/res/xml/network_security_config.xml` dan izin `INTERNET` aktif di `AndroidManifest.xml`.
 
+## Catatan Integrasi & Payload Penting
+- **Login (`POST /auth/login`):** Respons `user` pada backend bisa tidak menyertakan `email`, sehingga DTO sisi Android memakai nilai default/nullable agar tidak gagal saat parsing.
+- **Pengajuan Pinjaman (`POST /pinjaman`):** Backend mewajibkan `jumlah` (`> 0`), `tenor_bulan` (bilangan bulat `> 0`), `tujuan`, dan `dokumen_path` (mengembalikan `201` dengan `id` dan `message`).
+- **Database Backend:** Pastikan service MySQL aktif di port `3306` sebelum menjalankan pengujian API agar tidak terjadi `ECONNREFUSED`.
+
 ## Struktur Folder Utama
 ```text
-app/src/main/java/<package>/
+app/src/main/java/com/example/a0228_koperasiku/
 ├── KoperasiApp.kt
 ├── MainActivity.kt
-└── data/
-    ├── local/
-    │   └── TokenStore.kt
-    └── remote/
-        ├── ApiConfig.kt
-        ├── AuthInterceptor.kt
-        ├── KoperasiApiService.kt
-        ├── NetworkModule.kt
-        └── dto/
-            ├── AuthDto.kt
-            ├── MasterDto.kt
-            ├── PinjamanDto.kt
-            └── SimpananDto.kt
-            
+├── data/
+│   ├── local/
+│   │   └── TokenStore.kt
+│   ├── remote/
+│   │   ├── ApiConfig.kt
+│   │   ├── ApiResult.kt
+│   │   ├── AuthInterceptor.kt
+│   │   ├── KoperasiApiService.kt
+│   │   ├── NetworkModule.kt
+│   │   ├── TokenAuthenticator.kt
+│   │   └── dto/
+│   │       ├── AuthDto.kt
+│   │       ├── MasterDto.kt
+│   │       ├── PinjamanDto.kt
+│   │       └── SimpananDto.kt
+│   └── repository/
+│       ├── AngsuranRepository.kt
+│       ├── AuthRepository.kt
+│       ├── PinjamanRepository.kt
+│       └── SimpananRepository.kt
+├── di/
+│   └── AppContainer.kt
+├── ui/
+│   ├── components/
+│   │   └── StatusComponents.kt
+│   ├── navigation/
+│   │   ├── AppRoutes.kt
+│   │   └── KoperasiNavGraph.kt
+│   ├── screens/
+│   │   ├── anggota/
+│   │   ├── auth/
+│   │   ├── dashboard/
+│   │   ├── pinjaman/
+│   │   └── simpanan/
+│   └── theme/
+├── util/
+│   └── Formatters.kt
+└── viewmodel/
+    ├── AnggotaViewModel.kt
+    ├── AngsuranViewModel.kt
+    ├── AuthViewModel.kt
+    ├── DashboardViewModel.kt
+    ├── PinjamanViewModel.kt
+    └── SimpananViewModel.kt
+
+
+
+    Cara Menjalankan & Verifikasi
+Nyalakan MySQL (port 3306) dan jalankan server 0228_API_Koperasiku.
+<img width="1917" height="1198" alt="image" src="https://github.com/user-attachments/assets/65344847-4213-445e-8023-0b6c102d3aa2" />
+<img width="841" height="537" alt="image" src="https://github.com/user-attachments/assets/7fa3fb96-20c1-4c68-a079-9050f005171a" />
+
+
+Buka proyek di Android Studio, sinkronkan Gradle, lalu jalankan ke emulator (Pixel 3a XL / API 30) atau perangkat fisik.
+
+Uji alur Login -> Dashboard -> Simpanan -> Pinjaman (Ajukan Pinjaman) -> Angsuran.
+<img width="1917" height="1198" alt="image" src="https://github.com/user-attachments/assets/a56cf22d-ecd4-428f-bdf8-7ba0b9b37278" />
+<img width="1917" height="1196" alt="image" src="https://github.com/user-attachments/assets/b92e8b75-50a8-4fd5-802a-7584c17116e3" />
+<img width="1917" height="1198" alt="image" src="https://github.com/user-attachments/assets/4c7da3f3-34c0-40ec-9270-9cf572993b9b" />
+
