@@ -1,4 +1,4 @@
-﻿package com.example.a0228_koperasiku.di
+package com.example.a0228_koperasiku.di
 
 import com.example.a0228_koperasiku.data.local.TokenStore
 import com.example.a0228_koperasiku.data.remote.ApiConfig
@@ -27,6 +27,7 @@ class AppContainer(private val tokenStore: TokenStore) {
     private val json = Json {
         ignoreUnknownKeys = true
         coerceInputValues = true
+        encodeDefaults = true
     }
 
     private val logging = HttpLoggingInterceptor().apply {
