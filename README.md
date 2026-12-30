@@ -33,9 +33,8 @@ Nyalakan MySQL (port 3306) dan jalankan server 0228_API_Koperasiku.
 Buka proyek di Android Studio, sinkronkan Gradle, lalu jalankan ke emulator (Pixel 3a XL / API 30) atau perangkat fisik.
 
 Uji alur Login -> Dashboard -> Simpanan -> Pinjaman (Ajukan Pinjaman) -> Angsuran.
-<img width="1917" height="1198" alt="image" src="https://github.com/user-attachments/assets/a56cf22d-ecd4-428f-bdf8-7ba0b9b37278" />
-<img width="1917" height="1196" alt="image" src="https://github.com/user-attachments/assets/b92e8b75-50a8-4fd5-802a-7584c17116e3" />
-<img width="1917" height="1198" alt="image" src="https://github.com/user-attachments/assets/4c7da3f3-34c0-40ec-9270-9cf572993b9b" />
+<img width="1917" height="1186" alt="image" src="https://github.com/user-attachments/assets/cb39eed0-3a71-4d0f-89a2-e9920fcca025" />
+<img width="1917" height="1198" alt="image" src="https://github.com/user-attachments/assets/0427edad-40ae-43ff-831a-67737312754a" />
 
 
 
