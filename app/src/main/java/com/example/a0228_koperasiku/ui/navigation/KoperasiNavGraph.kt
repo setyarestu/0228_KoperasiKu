@@ -1,4 +1,4 @@
-﻿package com.example.a0228_koperasiku.ui.navigation
+package com.example.a0228_koperasiku.ui.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -79,6 +79,7 @@ fun KoperasiNavGraph(
         composable(AppRoutes.SIMPANAN) {
             SimpananScreen(
                 viewModel = container.simpananViewModel,
+                isPengurus = isPengurus,
                 onBack = { navController.popBackStack() }
             )
         }

@@ -50,6 +50,7 @@ fun PinjamanScreen(
     var showCreateDialog by remember { mutableStateOf(false) }
     var editingItem by remember { mutableStateOf<PinjamanDto?>(null) }
     var deletingItem by remember { mutableStateOf<PinjamanDto?>(null) }
+    var searchQuery by remember { mutableStateOf("") }
 
     LaunchedEffect(Unit) { viewModel.loadPinjaman() }
 
@@ -130,14 +131,32 @@ fun PinjamanScreen(
                     }
                 }
                 else -> {
-                    LazyColumn(
+                    val q = searchQuery.trim().lowercase()
+                    val filteredItems = if (q.isBlank()) state.items else state.items.filter {
+                        it.tujuan.lowercase().contains(q) ||
+                            it.status.lowercase().contains(q) ||
+                            it.id.toString().contains(q)
+                    }
+                    Column(
                         modifier = Modifier
                             .fillMaxSize()
-                            .padding(padding),
-                        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 88.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                            .padding(padding)
                     ) {
-                        items(state.items, key = { it.id }) { p ->
+                        OutlinedTextField(
+                            value = searchQuery,
+                            onValueChange = { searchQuery = it },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 10.dp),
+                            placeholder = { Text("Cari tujuan, status, atau #ID...") },
+                            singleLine = true
+                        )
+                        LazyColumn(
+                            modifier = Modifier.fillMaxSize(),
+                            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 88.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            items(filteredItems, key = { it.id }) { p ->
                             PinjamanCard(
                                 item = p,
                                 isPengurus = isPengurus,
@@ -147,6 +166,7 @@ fun PinjamanScreen(
                                 onSetujui = { viewModel.setujui(p.id, 1.0) },
                                 onTolak = { viewModel.tolak(p.id) }
                             )
+                            }
                         }
                     }
                 }
@@ -268,7 +288,7 @@ private fun PinjamanCard(
             )
 
             Text(
-                "${item.tenorBulan} bln \u2022 Bunga ${formatPercent(item.bungaPersen)}" +
+                "${item.tenorBulan} bln \u2022 Bunga ${formatPercent(item.bungaPersen).ifBlank { if (item.status.equals("Menunggu", true)) "Menunggu" else "0%" }}" +
                     (item.tanggalPengajuan?.let { " \u2022 $it" } ?: ""),
                 style = MaterialTheme.typography.bodyMedium,
                 color = TextMuted

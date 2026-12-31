@@ -34,12 +34,13 @@ private val TabularStyle = TextStyle(fontFeatureSettings = "tnum")
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SimpananScreen(viewModel: SimpananViewModel, onBack: () -> Unit) {
+fun SimpananScreen(viewModel: SimpananViewModel, isPengurus: Boolean = false, onBack: () -> Unit) {
     val state by viewModel.uiState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
     var deleteTarget by remember { mutableStateOf<Pair<Int, String>?>(null) }
+    var searchQuery by remember { mutableStateOf("") }
 
     var showDialog by remember { mutableStateOf(false) }
     var tipe by remember { mutableStateOf("setor") }
@@ -83,15 +84,23 @@ fun SimpananScreen(viewModel: SimpananViewModel, onBack: () -> Unit) {
         },
         floatingActionButton = {
             Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                if (listState.firstVisibleItemIndex > 0) { SmallFloatingActionButton(onClick = { scope.launch { listState.animateScrollToItem(0) } }, containerColor = CardSurface, contentColor = ForestDark) { Text("^", fontWeight = FontWeight.Bold) } }
-                            FloatingActionButton(
-                onClick = { showDialog = true },
-                containerColor = ForestMid,
-                contentColor = Color.White,
-                shape = RoundedCornerShape(16.dp)
-            ) {
-                Text("+", style = MaterialTheme.typography.headlineSmall)
-            }
+                if (listState.firstVisibleItemIndex > 0) {
+                    SmallFloatingActionButton(
+                        onClick = { scope.launch { listState.animateScrollToItem(0) } },
+                        containerColor = CardSurface,
+                        contentColor = ForestDark
+                    ) { Text("^", fontWeight = FontWeight.Bold) }
+                }
+                if (isPengurus) {
+                    FloatingActionButton(
+                        onClick = { showDialog = true },
+                        containerColor = ForestMid,
+                        contentColor = Color.White,
+                        shape = RoundedCornerShape(16.dp)
+                    ) {
+                        Text("+", style = MaterialTheme.typography.headlineSmall)
+                    }
+                }
             }
         }
     ) { padding ->
@@ -159,7 +168,21 @@ fun SimpananScreen(viewModel: SimpananViewModel, onBack: () -> Unit) {
                     }
                 }
             } else {
-                items(state.items) { item ->
+                                val q = searchQuery.trim().lowercase()
+                val filteredItems = if (q.isBlank()) state.items else state.items.filter { item ->
+                    val lbl = (item.namaJenis ?: item.jenisSimpanan?.nama ?: "").lowercase()
+                    lbl.contains(q) || item.tipe.lowercase().contains(q) || item.id.toString().contains(q)
+                }
+                item {
+                    OutlinedTextField(
+                        value = searchQuery,
+                        onValueChange = { searchQuery = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        placeholder = { Text("Cari jenis, tipe, atau #ID...") },
+                        singleLine = true
+                    )
+                }
+                items(filteredItems) { item ->
                     val labelJenis = item.namaJenis
                         ?: item.jenisSimpanan?.nama
                         ?: "Jenis #${item.jenisId}"
@@ -200,6 +223,7 @@ fun SimpananScreen(viewModel: SimpananViewModel, onBack: () -> Unit) {
                                     color = Color(0xFF111827)
                                 )
                                 StatusBadge(status = item.tipe)
+                                if (isPengurus) {
                                 TextButton(
                                     onClick = { deleteTarget = item.id to labelJenis },
                                     contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp)
@@ -209,6 +233,7 @@ fun SimpananScreen(viewModel: SimpananViewModel, onBack: () -> Unit) {
                                         color = MaterialTheme.colorScheme.error,
                                         style = MaterialTheme.typography.labelSmall
                                     )
+                                }
                                 }
                             }
                         }
@@ -300,6 +325,9 @@ fun SimpananScreen(viewModel: SimpananViewModel, onBack: () -> Unit) {
                 }) { Text("Hapus", color = MaterialTheme.colorScheme.error) }
             },
             dismissButton = {
+                TextButton(onClick = { deleteTarget = null }) {
+                    Text("Batal", color = TextMuted)
+                }
             }
         )
     }
