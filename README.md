@@ -44,10 +44,11 @@ Uji alur end-to-end:
 Login -> Dashboard -> Simpanan -> Pinjaman (Ajukan Pinjaman) -> Angsuran
 
 Verifikasi RBAC (Anggota vs Pengurus), pencarian, Ekspor CSV (share sheet FileProvider), dan validasi lampiran > 5 MB pada form pinjaman.
-<img width="1917" height="1186" alt="image" src="https://github.com/user-attachments/assets/cb39eed0-3a71-4d0f-89a2-e9920fcca025" />
-<img width="1917" height="1198" alt="image" src="https://github.com/user-attachments/assets/0427edad-40ae-43ff-831a-67737312754a" />
-<img width="1917" height="1198" alt="image" src="https://github.com/user-attachments/assets/6a86a1c2-3d0d-4a06-b6c4-4092a4e9222b" />
-<img width="1917" height="1198" alt="image" src="https://github.com/user-attachments/assets/9d1e7853-20b0-48b8-98a3-6cc24b918ffb" />
+<img width="1024" height="639" alt="image" src="https://github.com/user-attachments/assets/691db312-affe-4209-970c-751984f7665e" />
+<img width="1024" height="639" alt="image" src="https://github.com/user-attachments/assets/c47d673d-97ce-487f-9776-01c997491730" />
+<img width="1024" height="639" alt="image" src="https://github.com/user-attachments/assets/1fb68f1d-3c9c-444c-b371-b4f45d676dbf" />
+<img width="1024" height="639" alt="image" src="https://github.com/user-attachments/assets/e13c3a5b-5c10-4819-adbb-b7e0cd2ba8f0" />
+
 
 
 
