@@ -1,6 +1,11 @@
 package com.example.a0228_koperasiku.ui.screens.simpanan
 
+import android.content.Context
+import android.content.Intent
 import android.util.Log
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.FileProvider
+import java.io.File
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -36,6 +41,7 @@ private val TabularStyle = TextStyle(fontFeatureSettings = "tnum")
 @Composable
 fun SimpananScreen(viewModel: SimpananViewModel, isPengurus: Boolean = false, onBack: () -> Unit) {
     val state by viewModel.uiState.collectAsState()
+    val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
@@ -78,6 +84,21 @@ fun SimpananScreen(viewModel: SimpananViewModel, isPengurus: Boolean = false, on
                 navigationIcon = {
                     TextButton(onClick = onBack) {
                         Text("Kembali", color = ForestMid, fontWeight = FontWeight.SemiBold)
+                    }
+                },
+                actions = {
+                    TextButton(
+                        onClick = {
+                            exportSimpananCsv(
+                                context = context,
+                                items = state.items,
+                                totalSetor = totalSetor,
+                                totalTarik = totalTarik,
+                                onResult = { msg -> scope.launch { snackbarHostState.showSnackbar(msg) } }
+                            )
+                        }
+                    ) {
+                        Text("Ekspor CSV", color = ForestDark, fontWeight = FontWeight.SemiBold)
                     }
                 }
             )
@@ -330,5 +351,82 @@ fun SimpananScreen(viewModel: SimpananViewModel, isPengurus: Boolean = false, on
                 }
             }
         )
+    }
+}
+
+private fun csvEscape(value: String): String {
+    val safe = value.replace("\"", "\"\"")
+    return "\"$safe\""
+}
+
+private fun <T : Any> readProp(obj: T, vararg names: String): String {
+    for (name in names) {
+        val value = runCatching {
+            val getter = obj.javaClass.methods.firstOrNull {
+                it.parameterCount == 0 && it.name.equals("get${name.replaceFirstChar { c -> c.uppercase() }}", ignoreCase = true)
+            }
+            getter?.invoke(obj) ?: obj.javaClass.getDeclaredField(name).apply { isAccessible = true }.get(obj)
+        }.getOrNull()
+        if (value != null) {
+            if (value is String) return value
+            if (value is Number || value is Boolean) return value.toString()
+            val nestedNama = runCatching {
+                val m = value.javaClass.methods.firstOrNull { it.parameterCount == 0 && it.name == "getNama" }
+                m?.invoke(value)?.toString()
+            }.getOrNull()
+            return nestedNama ?: value.toString()
+        }
+    }
+    return ""
+}
+
+private fun <T : Any> exportSimpananCsv(
+    context: Context,
+    items: List<T>,
+    totalSetor: Double,
+    totalTarik: Double,
+    onResult: (String) -> Unit
+) {
+    runCatching {
+        val dir = File(context.cacheDir, "exports").apply { mkdirs() }
+        val file = File(dir, "rekap_simpanan_${System.currentTimeMillis()}.csv")
+        val sb = StringBuilder()
+        sb.appendLine("id,jenis,tipe,jumlah,tanggal,keterangan")
+        items.forEach { item ->
+            val idVal = readProp(item, "id")
+            val jenis = readProp(item, "namaJenis", "jenisSimpanan", "jenisNama", "jenis")
+            val tipeVal = readProp(item, "tipe", "jenisTransaksi")
+            val jumlahVal = readProp(item, "jumlah", "nominal")
+            val tgl = readProp(item, "tanggal", "createdAt", "tgl")
+            val ket = readProp(item, "keterangan", "catatan")
+            sb.appendLine(
+                listOf(
+                    csvEscape(idVal),
+                    csvEscape(jenis),
+                    csvEscape(tipeVal),
+                    csvEscape(jumlahVal),
+                    csvEscape(tgl),
+                    csvEscape(ket)
+                ).joinToString(",")
+            )
+        }
+        sb.appendLine()
+        sb.appendLine("RINGKASAN,TOTAL_SETOR,TOTAL_TARIK,SALDO_BERSIH")
+        sb.appendLine("Rekap,$totalSetor,$totalTarik,${totalSetor - totalTarik}")
+        file.writeText(sb.toString(), Charsets.UTF_8)
+
+        val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
+        val intent = Intent(Intent.ACTION_SEND).apply {
+            type = "text/csv"
+            putExtra(Intent.EXTRA_STREAM, uri)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        val chooser = Intent.createChooser(intent, "Bagikan / Buka Rekap CSV").apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        context.startActivity(chooser)
+        onResult("CSV tersimpan: ${file.name}")
+    }.onFailure { err ->
+        onResult("Gagal ekspor CSV: ${err.message ?: "error"}")
     }
 }
