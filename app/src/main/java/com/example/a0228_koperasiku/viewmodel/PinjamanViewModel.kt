@@ -33,7 +33,7 @@ class PinjamanViewModel(private val repository: PinjamanRepository) : ViewModel(
         }
     }
 
-    fun ajukan(nominalText: String, tenorText: String, keterangan: String) {
+    fun ajukan(nominalText: String, tenorText: String, keterangan: String, dokumenPath: String? = null) {
         val nominal = parseNominal(nominalText)
         val tenor = tenorText.trim().toIntOrNull()
         if (nominal == null || nominal <= 0.0 || tenor == null || tenor <= 0) {
@@ -42,6 +42,9 @@ class PinjamanViewModel(private val repository: PinjamanRepository) : ViewModel(
         }
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(isLoading = true, error = null)
+            if (!dokumenPath.isNullOrBlank()) {
+                android.util.Log.d("PINJAMAN_VM", "dokumenPath=$dokumenPath")
+            }
             when (val r = repository.ajukanPinjaman(nominal, tenor, keterangan)) {
                 is ApiResult.Success -> {
                     _uiState.value = _uiState.value.copy(infoMessage = "Pengajuan pinjaman terkirim")
