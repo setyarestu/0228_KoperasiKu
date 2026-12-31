@@ -1,5 +1,6 @@
 package com.example.a0228_koperasiku.ui.screens.pinjaman
 
+import android.util.Log
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -12,7 +13,6 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.*
-import android.util.Log
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -53,103 +53,103 @@ fun PinjamanScreen(
 
     LaunchedEffect(Unit) { viewModel.loadPinjaman() }
 
-    LaunchedEffect(state.infoMessage, state.error) {
-        val msg = state.infoMessage ?: state.error
-        if (msg != null) {
+    LaunchedEffect(state.error) {
+        val msg = state.error
+        if (!msg.isNullOrBlank()) {
             snackbarHostState.showSnackbar(msg)
-            viewModel.consumeMessage()
         }
     }
 
-    Scaffold(
-        containerColor = CanvasBg,
-        topBar = {
-            TopAppBar(
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = CardSurface,
-                    titleContentColor = ForestDark
-                ),
-                title = { Text("Pinjaman", fontWeight = FontWeight.Bold) },
-                navigationIcon = {
-                    TextButton(onClick = onBack) {
-                        Text("Kembali", color = ForestMid, fontWeight = FontWeight.SemiBold)
+    Box(modifier = Modifier.fillMaxSize()) {
+        Scaffold(
+            containerColor = CanvasBg,
+            topBar = {
+                TopAppBar(
+                    title = { Text("Pinjaman", fontWeight = FontWeight.Bold, color = ForestDark) },
+                    navigationIcon = {
+                        TextButton(onClick = onBack) {
+                            Text("Kembali", color = ForestMid, fontWeight = FontWeight.SemiBold)
+                        }
+                    },
+                    actions = {
+                        IconButton(onClick = { viewModel.loadPinjaman() }) {
+                            Icon(Icons.Default.Refresh, contentDescription = "Refresh", tint = ForestMid)
+                        }
                     }
-                },
-                actions = {
-                    IconButton(onClick = { viewModel.loadPinjaman() }) {
-                        Icon(Icons.Default.Refresh, contentDescription = "Refresh", tint = ForestDark)
-                    }
-                }
-            )
-        },
-        snackbarHost = { SnackbarHost(snackbarHostState) },
-        floatingActionButton = {
-            FloatingActionButton(
-                onClick = { Log.d("PINJAMAN_UI", "FAB clicked"); showCreateDialog = true },
-                containerColor = ForestMid,
-                contentColor = Color.White,
-                shape = RoundedCornerShape(16.dp)
-            ) {
-                Icon(Icons.Default.Add, contentDescription = "Ajukan Pinjaman")
-            }
-        }
-    ) { padding ->
-        if (state.isLoading && state.items.isEmpty()) {
-            LoadingState(Modifier.padding(padding))
-            return@Scaffold
-        }
-
-        if (state.items.isEmpty()) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding)
-                    .padding(24.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Surface(
-                    shape = RoundedCornerShape(18.dp),
-                    color = CardSurface,
-                    border = BorderStroke(1.dp, BorderSoft)
-                ) {
-                    Column(
-                        modifier = Modifier.padding(24.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Text(
-                            "Belum ada pengajuan pinjaman",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                        Text(
-                            "Tekan tombol + untuk mengajukan pinjaman baru.",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = TextMuted
-                        )
-                    }
-                }
-            }
-            return@Scaffold
-        }
-
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 88.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            items(state.items, key = { it.id }) { p ->
-                PinjamanCard(
-                    item = p,
-                    isPengurus = isPengurus,
-                    onEdit = { editingItem = p },
-                    onDelete = { deletingItem = p },
-                    onOpenAngsuran = { onOpenAngsuran(p.id) },
-                    onSetujui = { viewModel.setujui(p.id, 1.0) },
-                    onTolak = { viewModel.tolak(p.id) }
                 )
+            },
+            snackbarHost = { SnackbarHost(snackbarHostState) },
+            floatingActionButton = {
+                FloatingActionButton(
+                    onClick = {
+                        Log.d("PINJAMAN_UI", "FAB clicked")
+                        showCreateDialog = true
+                    },
+                    containerColor = ForestMid,
+                    contentColor = Color.White,
+                    shape = RoundedCornerShape(16.dp)
+                ) {
+                    Icon(Icons.Default.Add, contentDescription = "Ajukan Pinjaman")
+                }
+            }
+        ) { padding ->
+            when {
+                state.isLoading && state.items.isEmpty() -> {
+                    LoadingState(Modifier.padding(padding))
+                }
+                state.items.isEmpty() -> {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(padding)
+                            .padding(24.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Surface(
+                            shape = RoundedCornerShape(18.dp),
+                            color = CardSurface,
+                            border = BorderStroke(1.dp, BorderSoft)
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(24.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Text(
+                                    "Belum ada pengajuan pinjaman",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                                Text(
+                                    "Tekan tombol + untuk mengajukan pinjaman baru.",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = TextMuted
+                                )
+                            }
+                        }
+                    }
+                }
+                else -> {
+                    LazyColumn(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(padding),
+                        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 88.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        items(state.items, key = { it.id }) { p ->
+                            PinjamanCard(
+                                item = p,
+                                isPengurus = isPengurus,
+                                onEdit = { editingItem = p },
+                                onDelete = { deletingItem = p },
+                                onOpenAngsuran = { onOpenAngsuran(p.id) },
+                                onSetujui = { viewModel.setujui(p.id, 1.0) },
+                                onTolak = { viewModel.tolak(p.id) }
+                            )
+                        }
+                    }
+                }
             }
         }
 
@@ -169,6 +169,7 @@ fun PinjamanScreen(
                 }
             )
         }
+
         val targetEdit = editingItem
         if (targetEdit != null) {
             PinjamanFormDialog(
