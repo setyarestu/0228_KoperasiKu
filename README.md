@@ -35,6 +35,8 @@ Buka proyek di Android Studio, sinkronkan Gradle, lalu jalankan ke emulator (Pix
 Uji alur Login -> Dashboard -> Simpanan -> Pinjaman (Ajukan Pinjaman) -> Angsuran.
 <img width="1917" height="1186" alt="image" src="https://github.com/user-attachments/assets/cb39eed0-3a71-4d0f-89a2-e9920fcca025" />
 <img width="1917" height="1198" alt="image" src="https://github.com/user-attachments/assets/0427edad-40ae-43ff-831a-67737312754a" />
+<img width="1917" height="1198" alt="image" src="https://github.com/user-attachments/assets/6a86a1c2-3d0d-4a06-b6c4-4092a4e9222b" />
+<img width="1917" height="1198" alt="image" src="https://github.com/user-attachments/assets/9d1e7853-20b0-48b8-98a3-6cc24b918ffb" />
 
 
 
